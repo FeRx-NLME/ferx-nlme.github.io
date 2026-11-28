@@ -84,7 +84,7 @@ same numerical results as the CLI and ferx-r.
 
 ::: {.resource-card style="border: 1px solid var(--bs-border-color); border-radius: 8px; padding: 1.25rem;"}
 **[Get started](get-started.qmd)**\
-Install FeRx and run the warfarin quickstart in under five minutes.
+Install FeRx and run the warfarin quickstart.
 :::
 
 ::: {.resource-card style="border: 1px solid var(--bs-border-color); border-radius: 8px; padding: 1.25rem;"}
