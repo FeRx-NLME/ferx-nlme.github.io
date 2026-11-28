@@ -71,9 +71,10 @@ rustc --version
 cmake --version
 ```
 
-The first install compiles the Rust backend: roughly 15-30 minutes on a fast
-machine, up to 1-2 hours on an older laptop. Later installs reuse Cargo's cache
-and are much faster.
+Installing compiles the Rust engine from source, which takes a few minutes
+(longer on slower machines). A `pak` install of a new version compiles it again;
+rebuilding a local clone with `R CMD INSTALL .` reuses `src/rust/target` and is
+fast.
 
 Platform gotchas — notably RStudio on macOS starting with a PATH that hides
 `cargo` — are covered in the
@@ -105,9 +106,10 @@ see the **[ferx-r book](https://ferx-nlme.org/ferx-book/)**.
 
 ## Run from the CLI
 
-The CLI ships with `ferx-core`. Building it from source needs the same stable
-Rust toolchain as above (`cargo build --release`). Point it at a `.ferx` model
-and a CSV:
+The CLI ships with `ferx-core`. The R package above needs only stable Rust;
+building the CLI from a `ferx-core` checkout (`cargo build --release`) uses the
+nightly toolchain its `rust-toolchain.toml` pins, which rustup installs
+automatically. Point it at a `.ferx` model and a CSV:
 
 ```bash
 ferx warfarin.ferx --data warfarin.csv
