@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -467,7 +467,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="details">Details</h2>
 <p>There is no search space to state: the candidates are the four families Pharmpy tests, and <code>skip</code> is what narrows them.</p>
 <ul>
-<li><code>IIV_on_RUV</code>: A log-normal per-subject scale on the residual SD (<code>ETA_RUV</code>). Needs an estimation method with eta-epsilon interaction (<code>focei</code>, <code>imp</code>, <code>impmap</code>, <code>saem</code>); on a <code>foce</code> model it is not tested, and the run says so in <code>$notes</code>.</li>
+<li><code>IIV_on_RUV</code>: A log-normal per-subject scale on the residual SD (<code>ETA_RUV</code>). Needs an estimation method with eta-epsilon interaction (<code>focei</code>, <code>imp</code>, <code>impmap</code>, <code>saem</code>); on a <code>foce</code> model it is not tested, and the run says so in <code>$notes</code>. A <code>saem</code> model needs <code>saem_ofv = imp</code> (or <code>agq</code> / <code>focei</code>) in its <code>[fit_options]</code>: under the default SAEM objective, which is not a likelihood, the search stops with an error on the first candidate (ferx-core #2973).</li>
 <li><code>power</code>: The proportional loading raised to an estimated exponent, <code>power(sigma, P)</code>.</li>
 <li><code>combined</code>: An additive component beside the proportional one.</li>
 <li><code>time_varying</code>: Every sigma scaled by a theta for records below a time-after-dose cutoff - <code>groups - 1</code> candidates, at the <code>i / groups</code> quantiles of time after dose.</li>

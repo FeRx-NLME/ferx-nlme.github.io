@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -547,7 +547,7 @@ Note
  Model: two_cpt_oral_derived     Dataset: two_cpt_oral_cov
  Method: FOCEI | Gradient: ANALYTIC | Subjects: 30 | Obs: 300
 
- STATUS: CONVERGED   51 iterations   2.0s
+ STATUS: CONVERGED   53 iterations   1.7s
  OFV: -696.7943    AIC: -680.7943    BIC: -651.1641
 
 MODEL STRUCTURE (auto-derived)
@@ -561,16 +561,16 @@ THETA
 ------------------------------------------------------------
 Parameter            Estimate           SE       %RSE
 ----------------------------------------------------
-TVCL                 4.414336     0.349622        7.9
-TVV1                50.331612     3.729801        7.4
-TVQ                  8.900906     0.389988        4.4
-TVV2                91.174880     2.717180        3.0
-TVKA                 1.274237     0.086413        6.8
+TVCL                 4.414343     0.349622        7.9
+TVV1                50.331582     3.729811        7.4
+TVQ                  8.900913     0.389989        4.4
+TVV2                91.174853     2.717176        3.0
+TVKA                 1.274236     0.086413        6.8
 
 OMEGA  (between-subject variability)
 ------------------------------------------------------------
-  ETA_CL               [log-normal] = 0.181993  (CV% = 44.7)  SE = 0.049934
-  ETA_V1               [log-normal] = 0.109042  (CV% = 33.9)  SE = 0.029767
+  ETA_CL               [log-normal] = 0.181992  (CV% = 44.7)  SE = 0.049934
+  ETA_V1               [log-normal] = 0.109043  (CV% = 33.9)  SE = 0.029768
 
 SIGMA  (residual error)
 ------------------------------------------------------------
@@ -587,7 +587,7 @@ DIAGNOSTICS
 RUN INFO
 ------------------------------------------------------------
  Gradient (requested): auto   (used: analytic)
- ferx v0.4.0.9000 (core v0.4.0)
+ ferx v0.4.0.9000 (core v0.5.0)
 
 SETTINGS  (model file / call-time override)
 ------------------------------------------------------------
@@ -618,12 +618,12 @@ SETTINGS  (model file / call-time override)
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">unique</span>(fit<span class="sc">$</span>sdtab[, <span class="fu">c</span>(<span class="st">"ID"</span>, <span class="st">"CL"</span>, <span class="st">"V1"</span>, <span class="st">"Q"</span>, <span class="st">"V2"</span>, <span class="st">"K10"</span>, <span class="st">"K12"</span>, <span class="st">"K21"</span>)]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   ID       CL       V1        Q       V2        K10       K12        K21
-1   1 4.269122 34.27204 8.900906 91.17488 0.12456574 0.2597133 0.09762455
-11  2 5.684280 42.37495 8.900906 91.17488 0.13414245 0.2100511 0.09762455
-21  3 4.786121 51.33898 8.900906 91.17488 0.09322587 0.1733752 0.09762455
-31  4 3.070183 27.35196 8.900906 91.17488 0.11224726 0.3254211 0.09762455
-41  5 5.614791 44.67357 8.900906 91.17488 0.12568485 0.1992432 0.09762455
-51  6 7.805921 41.54366 8.900906 91.17488 0.18789678 0.2142543 0.09762455</code></pre>
+1   1 4.269123 34.27202 8.900913 91.17485 0.12456584 0.2597137 0.09762465
+11  2 5.684281 42.37493 8.900913 91.17485 0.13414255 0.2100514 0.09762465
+21  3 4.786122 51.33896 8.900913 91.17485 0.09322593 0.1733754 0.09762465
+31  4 3.070184 27.35194 8.900913 91.17485 0.11224736 0.3254216 0.09762465
+41  5 5.614792 44.67354 8.900913 91.17485 0.12568494 0.1992435 0.09762465
+51  6 7.805920 41.54364 8.900913 91.17485 0.18789687 0.2142545 0.09762465</code></pre>
 </div>
 </div>
 </section>
@@ -633,11 +633,11 @@ SETTINGS  (model file / call-time override)
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">unique</span>(fit<span class="sc">$</span>sdtab[, <span class="fu">c</span>(<span class="st">"ID"</span>, <span class="st">"CMAX"</span>, <span class="st">"TMAX"</span>, <span class="st">"AUC_0_168"</span>)]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   ID     CMAX TMAX AUC_0_168
-1   1 4.214750    1  88.36858
+1   1 4.214751    1  88.36857
 11  2 3.508052    2  65.50441
-21  3 3.190077    2  79.24877
-31  4 5.129848    1 121.02102
-41  5 3.407356    2  66.55003
+21  3 3.190077    2  79.24876
+31  4 5.129849    1 121.02101
+41  5 3.407356    2  66.55002
 51  6 3.438284    1  45.33505</code></pre>
 </div>
 </div>
@@ -650,16 +650,16 @@ SETTINGS  (model file / call-time override)
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">c</span>(<span class="st">"TIME"</span>, <span class="st">"TAFD"</span>, <span class="st">"AUC_TAU"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   TIME TAFD   AUC_TAU
-1   0.5  0.5 35.689406
-2   1.0  1.0 35.689406
-3   2.0  2.0 35.689406
-4   4.0  4.0 35.689406
-5   6.0  6.0 35.689406
-6   8.0  8.0 35.689406
-7  12.0 12.0 35.689406
+1   0.5  0.5 35.689407
+2   1.0  1.0 35.689407
+3   2.0  2.0 35.689407
+4   4.0  4.0 35.689407
+5   6.0  6.0 35.689407
+6   8.0  8.0 35.689407
+7  12.0 12.0 35.689407
 8  24.0 24.0 11.635928
 9  36.0 36.0 11.635928
-10 48.0 48.0  8.208648</code></pre>
+10 48.0 48.0  8.208647</code></pre>
 </div>
 </div>
 </section>

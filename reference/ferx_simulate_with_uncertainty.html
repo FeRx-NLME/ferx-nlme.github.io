@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -427,8 +427,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_uncertainty_draws =</span> <span class="dv">100</span>L,</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_sim_per_draw =</span> <span class="dv">1</span>L,</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"asymptotic"</span>, <span class="st">"sir"</span>),</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">42</span>L</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">42</span>L,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">selection =</span> <span class="fu">c</span>(<span class="st">"all"</span>, <span class="st">"fit"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="arguments" class="level2">
 <h2 class="anchored" data-anchor-id="arguments">Arguments</h2>
@@ -440,6 +442,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>n_sim_per_draw</code>: Number of eta/eps replicates per parameter draw</li>
 <li><code>method</code>: Either <code>"asymptotic"</code> (default) or <code>"sir"</code></li>
 <li><code>seed</code>: Random seed for reproducibility</li>
+<li><code>horizon</code>: Optional administrative censoring time for time-to-event (TTE) endpoints, applied to every draw, as in <code>[ferx_simulate](ferx_simulate.qmd)</code> (ferx-core #2003). A finite, positive <code>horizon</code> is required to simulate a repeated-event (<code>type = rtte</code>) or drug-driven (joint PK-TTE) model; without one such a model is refused (<code>E_SIMULATE_HORIZON</code>). Purely-Gaussian models ignore it. <code>NULL</code> (default) leaves it unset.</li>
+<li><code>selection</code>: Which records of <code>data</code> are read, when <code>fit</code> is given:</li>
+<li><code>"all"</code>: (default) every record in <code>data</code>, whatever data selection the fit was made with - what this function has always done.</li>
+<li><code>"fit"</code>: the data as <code>fit</code> read them: the fit’s own data selection (<code>fit$reader_settings</code>: the model file’s <code>[data_selection]</code> and any <code>ferx_fit(ignore =, accept =,   ignore_ids =)</code>), applied to every record it removed, doses included, and the fit’s skip of a record with an empty <code>DV</code>. On the fit’s own model and data (its files; for the model also a file whose bytes still hash to <code>fit$model_hash</code>, such as the original of a fit reloaded with <code>[ferx_load_fit](ferx_load_fit.qmd)</code>) the rows are the ones the fit was scored on: the continuous (Gaussian) observation rows of a simulation or prediction are <code>fit$sdtab</code>’s, in order, and a survival prediction or a VPC covers the fit’s subjects. They are checked against <code>fit$population_fingerprint</code>, so a data file edited since the fit is refused with code <code>E_POPULATION_MISMATCH</code>. On another model file only the fit’s selection is replayed, and on another data file nothing is checked. Needs <code>fit</code>.A fit made before the selection was recorded is refused under <code>"fit"</code> when its <code>fit$exclusions</code> show a clause its model file does not state. For a simulation the two are different runs, not one and a filter of it: with the same <code>seed</code>, removing records moves the random stream, so <code>"fit"</code> is not <code>"all"</code> with some rows dropped.</li>
 </ul>
 </section>
 <section id="details" class="level2">
@@ -468,7 +474,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="seealso" class="level2">
 <h2 class="anchored" data-anchor-id="seealso">Seealso</h2>
-<p>Other simulation: <code>[ferx_calc_npde](ferx_calc_npde.qmd)</code>, <code>[ferx_contrast_vpc](ferx_contrast_vpc.qmd)</code>, <code>[ferx_predict](ferx_predict.qmd)</code>, <code>[ferx_predict_survival](ferx_predict_survival.qmd)</code>, <code>[ferx_sim_parameters](ferx_sim_parameters.qmd)</code>, <code>[ferx_simulate](ferx_simulate.qmd)</code>, <code>[ferx_simulate_adaptive](ferx_simulate_adaptive.qmd)</code>, <code>[ferx_vpc_tte](ferx_vpc_tte.qmd)</code></p>
+<p>Other simulation: <code>[ferx_calc_npde](ferx_calc_npde.qmd)</code>, <code>[ferx_contrast_vpc](ferx_contrast_vpc.qmd)</code>, <code>[ferx_predict](ferx_predict.qmd)</code>, <code>[ferx_predict_survival](ferx_predict_survival.qmd)</code>, <code>[ferx_sim_parameters](ferx_sim_parameters.qmd)</code>, <code>[ferx_simulate](ferx_simulate.qmd)</code>, <code>[ferx_simulate_adaptive](ferx_simulate_adaptive.qmd)</code>, <code>[ferx_vpc](ferx_vpc.qmd)</code>, <code>[ferx_vpc_cif](ferx_vpc_cif.qmd)</code>, <code>[ferx_vpc_kmmc](ferx_vpc_kmmc.qmd)</code>, <code>[ferx_vpc_tte](ferx_vpc_tte.qmd)</code></p>
 </section>
 <section id="concept" class="level2">
 <h2 class="anchored" data-anchor-id="concept">Concept</h2>
@@ -476,7 +482,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="value" class="level2">
 <h2 class="anchored" data-anchor-id="value">Value</h2>
-<p>A data.frame with columns: DRAW, SIM, ID, TIME, CMT, IPRED, DV_SIM, OBSERVED. <code>CMT</code> is the observation compartment; <code>OBSERVED</code> is <code>NA</code> throughout (this path is Gaussian-only - a drug-driven ODE-TTE endpoint is not supported here, and <code>OBSERVED</code> never echoes the input <code>DV</code>; see <code>[ferx_simulate](ferx_simulate.qmd)</code> for what each column holds). A <code>[mixture]</code> model adds an integer <code>MIXNUM</code> column, the class each subject was drawn into for that <code>DRAW</code> and <code>SIM</code>; it is absent for any other model. Row count: <code>n_uncertainty_draws * n_sim_per_draw * n_obs</code>. The frame carries the parameters each subject was drawn with - under its own <code>DRAW</code>’s theta - as <code>attr(sim, "parameters")</code>, one row per <code>(DRAW, SIM, ID)</code>; read it with <code>[ferx_sim_parameters](ferx_sim_parameters.qmd)</code>, which documents its columns and the first-observation-row (<code>FIRSTONLY</code>) convention its values follow.</p>
+<p>A data.frame with columns: DRAW, SIM, ID, TIME, CMT, IPRED, DV_SIM, OBSERVED, each holding what it holds in <code>[ferx_simulate](ferx_simulate.qmd)</code>: <code>CMT</code> is the observation compartment, and <code>OBSERVED</code> is the event indicator of a TTE row (1 = the event fired before <code>horizon</code>, 0 = censored) and <code>NA</code> on every other row. It never echoes the input <code>DV</code>. A <code>[mixture]</code> model adds an integer <code>MIXNUM</code> column, the class each subject was drawn into for that <code>DRAW</code> and <code>SIM</code>; it is absent for any other model. Row count: <code>n_uncertainty_draws * n_sim_per_draw * n_obs</code>. The frame carries the parameters each subject was drawn with - under its own <code>DRAW</code>’s theta - as <code>attr(sim, "parameters")</code>, one row per <code>(DRAW, SIM, ID)</code>; read it with <code>[ferx_sim_parameters](ferx_sim_parameters.qmd)</code>, which documents its columns and the first-observation-row (<code>FIRSTONLY</code>) convention its values follow.</p>
 </section>
 <section id="examples" class="level2">
 <h2 class="anchored" data-anchor-id="examples">Examples</h2>

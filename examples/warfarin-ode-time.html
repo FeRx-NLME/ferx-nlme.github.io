@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -503,10 +503,10 @@ Note
  NONLINEAR MIXED EFFECTS MODEL ESTIMATION
 ============================================================
  Model: warfarin_ode_time        Dataset: warfarin
- Method: FOCE | Gradient: FD | Subjects: 10 | Obs: 110
+ Method: FOCE | Gradient: ANALYTIC | Subjects: 10 | Obs: 110
 
- STATUS: CONVERGED   246 iterations   16.1s
- OFV: -280.3602    AIC: -266.3602    BIC: -247.4568
+ STATUS: CONVERGED   56 iterations   1.9s
+ OFV: -280.3603    AIC: -266.3603    BIC: -247.4569
 
 MODEL STRUCTURE (auto-derived)
 ------------------------------------------------------------
@@ -519,15 +519,15 @@ THETA
 ------------------------------------------------------------
 Parameter            Estimate           SE       %RSE
 ----------------------------------------------------
-TVCL                 0.132971     0.006629        5.0
-TVV                  7.730657     0.234064        3.0
-TVKA                 0.725353     0.124488       17.2
+TVCL                 0.132974     0.006628        5.0
+TVV                  7.730551     0.234047        3.0
+TVKA                 0.725273     0.124482       17.2
 
 OMEGA  (between-subject variability)
 ------------------------------------------------------------
-  ETA_CL               [log-normal] = 0.028592  (CV% = 17.0)  SE = 0.012794
+  ETA_CL               [log-normal] = 0.028597  (CV% = 17.0)  SE = 0.012799
   ETA_V                [log-normal] = 0.009578  (CV% = 9.8)  SE = 0.004298
-  ETA_KA               [log-normal] = 0.348817  (CV% = 64.6)  SE = 0.160703
+  ETA_KA               [log-normal] = 0.348917  (CV% = 64.6)  SE = 0.160782
 
 SIGMA  (residual error)
 ------------------------------------------------------------
@@ -543,8 +543,8 @@ DIAGNOSTICS
 
 RUN INFO
 ------------------------------------------------------------
- Gradient (requested): auto   (used: fd)
- ferx v0.4.0.9000 (core v0.4.0)
+ Gradient (requested): auto   (used: analytic)
+ ferx v0.4.0.9000 (core v0.5.0)
 
 SETTINGS  (model file / call-time override)
 ------------------------------------------------------------
@@ -552,7 +552,7 @@ SETTINGS  (model file / call-time override)
   maxiter                      300  [model only]
 
 ------------------------------------------------------------
- 2 warning   1 info  --  call ferx_get_warnings(fit) for details
+ 1 warning   1 info  --  call ferx_get_warnings(fit) for details
 ============================================================</code></pre>
 </div>
 </div>
@@ -572,12 +572,12 @@ SETTINGS  (model file / call-time override)
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">unique</span>(fit<span class="sc">$</span>sdtab[, <span class="fu">c</span>(<span class="st">"ID"</span>, <span class="st">"KE"</span>, <span class="st">"T_HALF"</span>, <span class="st">"CMAX"</span>, <span class="st">"AUC_72"</span>)]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   ID         KE   T_HALF     CMAX   AUC_72
-1   1 0.01655683 41.86472 11.38196 511.2929
-12  2 0.01860284 37.26030 12.10262 544.3657
-23  3 0.01531859 45.24877 11.01839 515.2397
-34  4 0.02064111 33.58091 13.56272 594.6404
-45  5 0.01537144 45.09318 13.82650 638.6271
-56  6 0.01585480 43.71846 11.69732 522.0063</code></pre>
+1   1 0.01655683 41.86472 11.38195 511.2929
+12  2 0.01860284 37.26029 12.10263 544.3660
+23  3 0.01531861 45.24871 11.01841 515.2404
+34  4 0.02064110 33.58092 13.56271 594.6402
+45  5 0.01537145 45.09315 13.82650 638.6273
+56  6 0.01585480 43.71845 11.69732 522.0062</code></pre>
 </div>
 </div>
 </section>

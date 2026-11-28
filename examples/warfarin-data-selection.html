@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -504,7 +504,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  Model: warfarin_data_selection  Dataset: warfarin
  Method: FOCE | Gradient: FD | Subjects: 10 | Obs: 108
 
- STATUS: CONVERGED   153 iterations   0.1s
+ STATUS: CONVERGED   162 iterations   0.1s
  OFV: -266.9131    AIC: -252.9131    BIC: -234.1382
 
 DATA SELECTION
@@ -523,23 +523,23 @@ THETA
 ------------------------------------------------------------
 Parameter            Estimate           SE       %RSE
 ----------------------------------------------------
-TVCL                 0.132913     0.006688        5.0
-TVV                  7.730343     0.233990        3.0
-TVKA                 0.723451     0.124548       17.2
+TVCL                 0.132883     0.006692        5.0
+TVV                  7.730637     0.234301        3.0
+TVKA                 0.723885     0.124633       17.2
 
 OMEGA  (between-subject variability)
 ------------------------------------------------------------
-  ETA_CL               [log-normal] = 0.028848  (CV% = 17.1)  SE = 0.012917
-  ETA_V                [log-normal] = 0.009527  (CV% = 9.8)  SE = 0.004271
-  ETA_KA               [log-normal] = 0.349834  (CV% = 64.7)  SE = 0.161317
+  ETA_CL               [log-normal] = 0.028895  (CV% = 17.1)  SE = 0.012948
+  ETA_V                [log-normal] = 0.009553  (CV% = 9.8)  SE = 0.004288
+  ETA_KA               [log-normal] = 0.350027  (CV% = 64.7)  SE = 0.161432
 
 SIGMA  (residual error)
 ------------------------------------------------------------
-  PROP_ERR         [proportional] = 0.010779  (var = 0.000116, CV% = 1.1)  SE = 0.000953  [initial specified as SD]
+  PROP_ERR         [proportional] = 0.010778  (var = 0.000116, CV% = 1.1)  SE = 0.000953  [initial specified as SD]
 
 SHRINKAGE
 ------------------------------------------------------------
- ETA_CL: 0.1%   ETA_V: 0.1%   ETA_KA: 0.0%   EPS: 17.8%
+ ETA_CL: 0.2%   ETA_V: 0.3%   ETA_KA: 0.1%   EPS: 17.8%
 
 DIAGNOSTICS
 ------------------------------------------------------------
@@ -548,7 +548,7 @@ DIAGNOSTICS
 RUN INFO
 ------------------------------------------------------------
  Gradient (requested): fd   (used: fd)
- ferx v0.4.0.9000 (core v0.4.0)
+ ferx v0.4.0.9000 (core v0.5.0)
 
 SETTINGS  (model file / call-time override)
 ------------------------------------------------------------
@@ -597,7 +597,7 @@ SETTINGS  (model file / call-time override)
 <div class="cell-output cell-output-stdout">
 <pre><code>           TVCL.TVCL TVV.TVV
 unfiltered    0.1330  7.7306
-filtered      0.1329  7.7303</code></pre>
+filtered      0.1329  7.7306</code></pre>
 </div>
 </div>
 </section>

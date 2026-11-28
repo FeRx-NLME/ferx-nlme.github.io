@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -454,8 +454,9 @@ window.Quarto = {
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> <span class="cn">NULL</span>,</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  times,</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">fit =</span> <span class="cn">NULL</span>,</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="fu">c</span>(<span class="st">"population"</span>, <span class="st">"individual"</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="fu">c</span>(<span class="st">"population"</span>, <span class="st">"individual"</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">selection =</span> <span class="fu">c</span>(<span class="st">"all"</span>, <span class="st">"fit"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="arguments" class="level2">
 <h2 class="anchored" data-anchor-id="arguments">Arguments</h2>
@@ -465,6 +466,9 @@ window.Quarto = {
 <li><code>times</code>: Numeric vector of times at which to evaluate <span class="math inline">\(S(t)\)</span>, <span class="math inline">\(H(t)\)</span>, <span class="math inline">\(h(t)\)</span>.</li>
 <li><code>fit</code>: Optional <code>ferx_fit</code> result. When provided, predictions use <code>fit$theta</code> instead of the model file’s initial theta.</li>
 <li><code>type</code>: <code>"population"</code> (the default) evaluates every subject at <span class="math inline">\(\eta = 0\)</span>. <code>"individual"</code> evaluates each subject at its own etas in <code>fit$ebe_etas</code> (requires <code>fit</code>; EBEs, or posterior means for a VI fit): the individual curves <span class="math inline">\(\hat S_i(t)\)</span>, <span class="math inline">\(\hat H_i(t)\)</span>, <span class="math inline">\(\hat h_i(t)\)</span> and CIF. Every subject in <code>data</code> needs a row in <code>fit$ebe_etas</code>, matched by <code>ID</code>, so <code>data</code> is the fitted data or a subset of it. IOV kappas are taken as 0, which is exact since no hazard can read one. The EBEs are point estimates, so a subject with few observations (high shrinkage) gets a curve close to the population one. A <code>[mixture]</code> model is refused (<code>E_SUPPLIED_ETAS</code>). On a fit whose <code>ebe_etas</code> are EBEs (modes), for an analytic hazard and a single-event record without delayed entry, <code>cum_hazard</code> at the record’s time is the <span class="math inline">\(H(T_i)\)</span> the fit’s likelihood evaluated (ferx-core #1885).</li>
+<li><code>selection</code>: Which records of <code>data</code> are read, when <code>fit</code> is given:</li>
+<li><code>"all"</code>: (default) every record in <code>data</code>, whatever data selection the fit was made with - what this function has always done.</li>
+<li><code>"fit"</code>: the data as <code>fit</code> read them: the fit’s own data selection (<code>fit$reader_settings</code>: the model file’s <code>[data_selection]</code> and any <code>ferx_fit(ignore =, accept =,   ignore_ids =)</code>), applied to every record it removed, doses included, and the fit’s skip of a record with an empty <code>DV</code>. On the fit’s own model and data (its files; for the model also a file whose bytes still hash to <code>fit$model_hash</code>, such as the original of a fit reloaded with <code>[ferx_load_fit](ferx_load_fit.qmd)</code>) the rows are the ones the fit was scored on: the continuous (Gaussian) observation rows of a simulation or prediction are <code>fit$sdtab</code>’s, in order, and a survival prediction or a VPC covers the fit’s subjects. They are checked against <code>fit$population_fingerprint</code>, so a data file edited since the fit is refused with code <code>E_POPULATION_MISMATCH</code>. On another model file only the fit’s selection is replayed, and on another data file nothing is checked. Needs <code>fit</code>.A fit made before the selection was recorded is refused under <code>"fit"</code> when its <code>fit$exclusions</code> show a clause its model file does not state. For a simulation the two are different runs, not one and a filter of it: with the same <code>seed</code>, removing records moves the random stream, so <code>"fit"</code> is not <code>"all"</code> with some rows dropped.</li>
 </ul>
 </section>
 <section id="details" class="level2">
@@ -487,7 +491,7 @@ window.Quarto = {
 </section>
 <section id="seealso" class="level2">
 <h2 class="anchored" data-anchor-id="seealso">Seealso</h2>
-<p>Other simulation: <code>[ferx_calc_npde](ferx_calc_npde.qmd)</code>, <code>[ferx_contrast_vpc](ferx_contrast_vpc.qmd)</code>, <code>[ferx_predict](ferx_predict.qmd)</code>, <code>[ferx_sim_parameters](ferx_sim_parameters.qmd)</code>, <code>[ferx_simulate](ferx_simulate.qmd)</code>, <code>[ferx_simulate_adaptive](ferx_simulate_adaptive.qmd)</code>, <code>[ferx_simulate_with_uncertainty](ferx_simulate_with_uncertainty.qmd)</code>, <code>[ferx_vpc_tte](ferx_vpc_tte.qmd)</code></p>
+<p>Other simulation: <code>[ferx_calc_npde](ferx_calc_npde.qmd)</code>, <code>[ferx_contrast_vpc](ferx_contrast_vpc.qmd)</code>, <code>[ferx_predict](ferx_predict.qmd)</code>, <code>[ferx_sim_parameters](ferx_sim_parameters.qmd)</code>, <code>[ferx_simulate](ferx_simulate.qmd)</code>, <code>[ferx_simulate_adaptive](ferx_simulate_adaptive.qmd)</code>, <code>[ferx_simulate_with_uncertainty](ferx_simulate_with_uncertainty.qmd)</code>, <code>[ferx_vpc](ferx_vpc.qmd)</code>, <code>[ferx_vpc_cif](ferx_vpc_cif.qmd)</code>, <code>[ferx_vpc_kmmc](ferx_vpc_kmmc.qmd)</code>, <code>[ferx_vpc_tte](ferx_vpc_tte.qmd)</code></p>
 </section>
 <section id="concept" class="level2">
 <h2 class="anchored" data-anchor-id="concept">Concept</h2>

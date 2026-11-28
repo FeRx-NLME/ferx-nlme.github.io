@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -526,7 +526,7 @@ theta EC50(3.0)   fix</code></pre>
  Model: warfarin_derived_pkpd    Dataset: warfarin
  Method: FOCE | Gradient: ANALYTIC | Subjects: 10 | Obs: 110
 
- STATUS: CONVERGED   48 iterations   1.8s
+ STATUS: CONVERGED   45 iterations   1.5s
  OFV: -280.3595    AIC: -266.3595    BIC: -247.4561
 
 MODEL STRUCTURE (auto-derived)
@@ -568,7 +568,7 @@ DIAGNOSTICS
 RUN INFO
 ------------------------------------------------------------
  Gradient (requested): auto   (used: analytic)
- ferx v0.4.0.9000 (core v0.4.0)
+ ferx v0.4.0.9000 (core v0.5.0)
 
 SETTINGS  (model file / call-time override)
 ------------------------------------------------------------
@@ -586,25 +586,25 @@ SETTINGS  (model file / call-time override)
 <div class="cell-output cell-output-stdout">
 <pre><code>            param    transform     estimate fixed          se   rse_pct
 TVCL         TVCL     identity  0.132974266 FALSE 0.006627764  4.984245
-TVV           TVV     identity  7.730567619 FALSE 0.234046431  3.027545
-TVKA         TVKA     identity  0.725258574 FALSE 0.124477058 17.163128
+TVV           TVV     identity  7.730567615 FALSE 0.234046432  3.027545
+TVKA         TVKA     identity  0.725258575 FALSE 0.124477058 17.163128
 MEC           MEC     identity  0.500000000  TRUE          NA        NA
 EMAX         EMAX     identity 80.000000000  TRUE          NA        NA
 EC50         EC50     identity  3.000000000  TRUE          NA        NA
-ETA_CL     ETA_CL     variance  0.028597228 FALSE 0.012799151 44.756613
-ETA_V       ETA_V     variance  0.009578216 FALSE 0.004297905 44.871665
-ETA_KA     ETA_KA     variance  0.348919533 FALSE 0.160784992 46.080823
+ETA_CL     ETA_CL     variance  0.028597228 FALSE 0.012799151 44.756614
+ETA_V       ETA_V     variance  0.009578216 FALSE 0.004297905 44.871666
+ETA_KA     ETA_KA     variance  0.348919531 FALSE 0.160784992 46.080823
 PROP_ERR PROP_ERR proportional  0.010748072 FALSE 0.000941583  8.760483
             lower_95   upper_95 estimate_natural lower_95_natural
 TVCL     0.119983849 0.14596468               NA               NA
-TVV      7.271836614 8.18929862               NA               NA
-TVKA     0.481283541 0.96923361               NA               NA
+TVV      7.271836608 8.18929862               NA               NA
+TVKA     0.481283542 0.96923361               NA               NA
 MEC               NA         NA               NA               NA
 EMAX              NA         NA               NA               NA
 EC50              NA         NA               NA               NA
 ETA_CL   0.003510892 0.05368356               NA               NA
 ETA_V    0.001154322 0.01800211               NA               NA
-ETA_KA   0.033780947 0.66405812               NA               NA
+ETA_KA   0.033780948 0.66405811               NA               NA
 PROP_ERR 0.008902569 0.01259357               NA               NA
          upper_95_natural init_as_sd weight      scale level class
 TVCL                   NA      FALSE   &lt;NA&gt;       &lt;NA&gt;  &lt;NA&gt;    NA

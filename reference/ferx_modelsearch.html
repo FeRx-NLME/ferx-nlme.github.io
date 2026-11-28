@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -384,6 +384,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#details" id="toc-details" class="nav-link" data-scroll-target="#details">Details</a></li>
   <li><a href="#two-entry-forms" id="toc-two-entry-forms" class="nav-link" data-scroll-target="#two-entry-forms">Two entry forms</a></li>
   <li><a href="#what-the-space-may-say" id="toc-what-the-space-may-say" class="nav-link" data-scroll-target="#what-the-space-may-say">What the space may say</a></li>
+  <li><a href="#saem-models" id="toc-saem-models" class="nav-link" data-scroll-target="#saem-models">SAEM models</a></li>
   <li><a href="#seealso" id="toc-seealso" class="nav-link" data-scroll-target="#seealso">Seealso</a></li>
   <li><a href="#concept" id="toc-concept" class="nav-link" data-scroll-target="#concept">Concept</a></li>
   <li><a href="#value" id="toc-value" class="nav-link" data-scroll-target="#value">Value</a></li>
@@ -475,6 +476,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="what-the-space-may-say" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-space-may-say">What the space may say</h2>
 <p><code>ABSORPTION</code>, <code>ELIMINATION</code>, <code>PERIPHERALS</code>, <code>TRANSITS</code>and <code>LAGTIME</code>. A covariate or variability statement is another tool’s space and is refused by name before any fit starts, as is a feature the engine cannot build (<code>ABSORPTION(SEQ-ZO-FO)</code>). Check a space with <code>[ferx_search_space](ferx_search_space.qmd)</code> / <code>[ferx_search_coverage](ferx_search_coverage.qmd)</code> first: both answer without fitting anything.</p>
+</section>
+<section id="saem-models" class="level2">
+<h2 class="anchored" data-anchor-id="saem-models">SAEM models</h2>
+<p>Every search (this one, <code>[ferx_covsearch](ferx_covsearch.qmd)</code>, <code>[ferx_iivsearch](ferx_iivsearch.qmd)</code>, <code>[ferx_iovsearch](ferx_iovsearch.qmd)</code>, <code>[ferx_ruvsearch](ferx_ruvsearch.qmd)</code>, <code>[ferx_globalsearch](ferx_globalsearch.qmd)</code> and <code>[ferx_amd](ferx_amd.qmd)</code>) ranks candidates on a likelihood. A SAEM fit reports NONMEM’s SAEM objective by default, which is not one, so the run stops with an error on the first such candidate (ferx-core #2973). Set <code>saem_ofv = imp</code> (or <code>agq</code> / <code>focei</code>) in the model’s <code>[fit_options]</code> to search a SAEM model.</p>
 </section>
 <section id="seealso" class="level2">
 <h2 class="anchored" data-anchor-id="seealso">Seealso</h2>

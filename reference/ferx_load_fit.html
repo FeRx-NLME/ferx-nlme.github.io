@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -414,7 +414,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="description" class="level2">
 <h2 class="anchored" data-anchor-id="description">Description</h2>
-<p>Reads a portable <code>.fitrx</code> archive written by <code>[ferx_save_fit](ferx_save_fit.qmd)</code>(or by the ferx-core Rust CLI’s <code>--output</code> flag) with ferx-core’s own loader, and builds the list with the converter <code>[ferx_fit](ferx_fit.qmd)</code> uses, so a loaded fit has the fields a fresh one has, plus the R-specific fields the fit kept in the bundle’s <code>interface_extras.json</code>. <code>fit$individual_estimates</code> needs the data, so it is <code>NULL</code> for a bundle without <code>data.csv</code>. Only bundles of format version 2 load: an older one fails with a version error, and the model must be refitted.</p>
+<p>Reads a portable <code>.fitrx</code> archive written by <code>[ferx_save_fit](ferx_save_fit.qmd)</code>(or by the ferx-core Rust CLI’s <code>--output</code> flag) with ferx-core’s own loader, and builds the list with the converter <code>[ferx_fit](ferx_fit.qmd)</code> uses, so a loaded fit has the fields a fresh one has, plus the R-specific fields the fit kept in the bundle’s <code>interface_extras.json</code>, and the objects the user added to the fit before it was saved. The loaded fit is read-only, as a fresh one is (<a href="ferx_fit-read-only">ferx_fit-read-only</a>). <code>fit$individual_estimates</code> needs the data, so it is <code>NULL</code> for a bundle without <code>data.csv</code>. Only bundles of format version 2 load: an older one fails with a version error, and the model must be refitted.</p>
 </section>
 <section id="usage" class="level2">
 <h2 class="anchored" data-anchor-id="usage">Usage</h2>
@@ -440,7 +440,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="value" class="level2">
 <h2 class="anchored" data-anchor-id="value">Value</h2>
-<p>A <code>ferx_fit</code>-classed list.</p>
+<p>A <code>ferx_fit</code>-classed list, as <code>[ferx_fit](ferx_fit.qmd)()</code> returns it: its <code>sdtab$ID</code> (and every other <code>ID</code> column) is character, the subject’s ID text verbatim, whatever ferx wrote the bundle.</p>
 </section>
 <section id="examples" class="level2">
 <h2 class="anchored" data-anchor-id="examples">Examples</h2>

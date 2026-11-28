@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-62b633921dd11b6f4f90199e75d354ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-bda8ad48b1ba5e36b62affdcd0106382.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-af06e4422519c5c746443d297c09a816.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8b3a1928b403e5dc5c5279389fcb1fff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0c440e3f5f3ef06ee1cd0937d46e1a76.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -115,6 +115,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 <meta property="og:title" content="Kaplan-Meier visual predictive check for a time-to-event model – FeRx">
@@ -381,6 +410,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#description" id="toc-description" class="nav-link active" data-scroll-target="#description">Description</a></li>
   <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage">Usage</a></li>
   <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments">Arguments</a></li>
+  <li><a href="#repeated-events-endpoints" id="toc-repeated-events-endpoints" class="nav-link" data-scroll-target="#repeated-events-endpoints">Repeated-events endpoints</a></li>
   <li><a href="#the-curve-and-the-band" id="toc-the-curve-and-the-band" class="nav-link" data-scroll-target="#the-curve-and-the-band">The curve and the band</a></li>
   <li><a href="#censoring-in-the-replicates" id="toc-censoring-in-the-replicates" class="nav-link" data-scroll-target="#censoring-in-the-replicates">Censoring in the replicates</a></li>
   <li><a href="#what-it-refuses" id="toc-what-it-refuses" class="nav-link" data-scroll-target="#what-it-refuses">What it refuses</a></li>
@@ -416,7 +446,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="description" class="level2">
 <h2 class="anchored" data-anchor-id="description">Description</h2>
-<p>Simulates the observed design <code>n_sim</code> times and returns, per stratum, the observed Kaplan-Meier curve beside the pointwise band of the replicate Kaplan-Meier curves, for one single-event time-to-event (TTE) endpoint. Everything is computed by ferx-core (<code>vpc_tte()</code>, ferx-core #1886); this function only carries the result into R. It never refits.</p>
+<p>Simulates the observed design <code>n_sim</code> times and returns, per stratum, the observed Kaplan-Meier curve beside the pointwise band of the replicate Kaplan-Meier curves, for one single-event time-to-event (TTE) endpoint. On a repeated-events (RTTE) endpoint it returns the RTTE VPC instead: the mean cumulative function and Kaplan-Meier curves by event order (see the section below). Everything is computed by ferx-core (<code>vpc_tte()</code> and <code>vpc_rtte()</code>, ferx-core #1886); this function only carries the result into R. It never refits.</p>
 </section>
 <section id="usage" class="level2">
 <h2 class="anchored" data-anchor-id="usage">Usage</h2>
@@ -432,8 +462,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">cmt =</span> <span class="cn">NULL</span>,</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="cn">NULL</span>,</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span>),</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid =</span> <span class="st">"auto"</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid =</span> <span class="st">"auto"</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_order =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">selection =</span> <span class="fu">c</span>(<span class="st">"all"</span>, <span class="st">"fit"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="arguments" class="level2">
 <h2 class="anchored" data-anchor-id="arguments">Arguments</h2>
@@ -450,7 +482,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>horizon</code>: The time the replicates are simulated to. <code>NULL</code> (default) is the latest time recorded on the endpoint.</li>
 <li><code>probs</code>: Three band probabilities, strictly increasing inside (0, 1): the lower bound, the middle line and the upper bound.</li>
 <li><code>grid</code>: The times the band is evaluated at: <code>"auto"</code> (0, the stratum’s observed times and 101 evenly spaced points up to <code>H</code>), <code>"all_steps"</code> (also every step of every replicate curve: exact step ribbons, on a large grid), or a numeric vector of times.</li>
+<li><code>max_order</code>: For a repeated-events endpoint, the highest event order <span class="math inline">\(K\)</span>: absolute-time curves for orders 1 to <span class="math inline">\(K\)</span> and gap-time curves for 2 to <span class="math inline">\(K\)</span>, the same <span class="math inline">\(K\)</span> in every stratum. <code>NULL</code> (default) takes the largest order at least 10 observed subjects (across strata) reached, and at least 1. Refused, as an R error without a code, on a single-event endpoint.</li>
+<li><code>selection</code>: Which records of <code>data</code> are read, when <code>fit</code> is given:</li>
+<li><code>"all"</code>: (default) every record in <code>data</code>, whatever data selection the fit was made with - what this function has always done.</li>
+<li><code>"fit"</code>: the data as <code>fit</code> read them: the fit’s own data selection (<code>fit$reader_settings</code>: the model file’s <code>[data_selection]</code> and any <code>ferx_fit(ignore =, accept =,   ignore_ids =)</code>), applied to every record it removed, doses included, and the fit’s skip of a record with an empty <code>DV</code>. On the fit’s own model and data (its files; for the model also a file whose bytes still hash to <code>fit$model_hash</code>, such as the original of a fit reloaded with <code>[ferx_load_fit](ferx_load_fit.qmd)</code>) the rows are the ones the fit was scored on: the continuous (Gaussian) observation rows of a simulation or prediction are <code>fit$sdtab</code>’s, in order, and a survival prediction or a VPC covers the fit’s subjects. They are checked against <code>fit$population_fingerprint</code>, so a data file edited since the fit is refused with code <code>E_POPULATION_MISMATCH</code>. On another model file only the fit’s selection is replayed, and on another data file nothing is checked. Needs <code>fit</code>.A fit made before the selection was recorded is refused under <code>"fit"</code> when its <code>fit$exclusions</code> show a clause its model file does not state. For a simulation the two are different runs, not one and a filter of it: with the same <code>seed</code>, removing records moves the random stream, so <code>"fit"</code> is not <code>"all"</code> with some rows dropped.</li>
 </ul>
+</section>
+<section id="repeated-events-endpoints" class="level2">
+<h2 class="anchored" data-anchor-id="repeated-events-endpoints">Repeated-events endpoints</h2>
+<p>When the endpoint (<code>cmt</code>, or the model’s only TTE endpoint) is declared <code>type = rtte</code>, the result is a <code>ferx_vpc_rtte</code> object with three families of observed curves, each beside the pointwise band of the same curve over the replicates:</p>
+<ul>
+<li>the mean cumulative function (MCF), the expected number of events per subject by time <span class="math inline">\(t\)</span>, with every subject at risk while it is under follow-up;</li>
+<li>the Kaplan-Meier curve of the time to the <span class="math inline">\(k\)</span>-th event (absolute time), orders 1 to <code>max_order</code>: the probability of fewer than <span class="math inline">\(k\)</span> events by <span class="math inline">\(t\)</span>;</li>
+<li>the Kaplan-Meier curve of the time from the <span class="math inline">\((k-1)\)</span>-th event to the <span class="math inline">\(k\)</span>-th (gap time), orders 2 to <code>max_order</code>, over the subjects that had <span class="math inline">\(k - 1\)</span> events. Those are selected by their earlier events, so this is a predictive check, not an estimate of the marginal gap-time distribution.</li>
+</ul>
+<p>A subject’s follow-up ends at its last record on the endpoint, event or censoring. Under <code>censoring = "observed"</code> each replicate subject is cut at its own observed follow-up end (a recurrent subject’s end is always observed, so nothing is drawn); <code>"horizon"</code> follows every replicate subject to <code>H</code>. The observed data are read on <code>[0, H]</code> only, as the replicates are. The observed curves match <code>survival::survfit</code> row for row, and <code>max_order</code> defaults to the largest order at least 10 observed subjects reached. A subject whose last record is an event raises <code>W_VPC_RTTE_ENDS_ON_EVENT</code>: it has an event exactly at its follow-up end, which a replicate almost never has, so add a censoring record at its real end of follow-up.</p>
 </section>
 <section id="the-curve-and-the-band" class="level2">
 <h2 class="anchored" data-anchor-id="the-curve-and-the-band">The curve and the band</h2>
@@ -458,15 +504,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="censoring-in-the-replicates" class="level2">
 <h2 class="anchored" data-anchor-id="censoring-in-the-replicates">Censoring in the replicates</h2>
-<p>The replicates are simulated to the horizon <code>H</code> (<code>horizon</code>, or the latest time recorded on the endpoint). Under the default <code>censoring = "observed"</code> each subject then gets a censoring time, and a replicate event after it becomes a censoring there: a subject observed censored keeps its own time, and a subject observed with an event draws one from the reverse Kaplan-Meier curve of the observed censorings in its own stratum, given that it exceeds the event time. The replicates are then censored like the data, which is what makes the observed curve comparable with the band. <code>censoring = "horizon"</code> censors every replicate at <code>H</code> only, which gives too narrow a band when the data are censored before <code>H</code>. The draws are seeded by <code>seed</code>.</p>
+<p>The replicates are simulated to the horizon <code>H</code> (<code>horizon</code>, or the latest time recorded on the endpoint). Under the default <code>censoring = "observed"</code> each subject then gets a censoring time, and a replicate event after it becomes a censoring there: a subject observed censored keeps its own time, and a subject observed with an event draws one from the reverse Kaplan-Meier curve of the observed censorings in its own stratum, given that it exceeds the event time. The replicates are then censored like the data, which is what makes the observed curve comparable with the band. <code>censoring = "horizon"</code> censors every replicate at <code>H</code> only, which gives too narrow a band when the data are censored before <code>H</code>. The draws are seeded by <code>seed</code>. The observed records are read on <code>[0, H]</code> only (ferx-core #2950): with a <code>horizon</code> below the data’s follow-up, a record after it is a censoring at <code>H</code>. The curve and its band up to <code>H</code> are unchanged, <code>observed</code> ends at <code>H</code>, and the observed value at a <code>grid</code>time past <code>H</code> is <code>NA</code>.</p>
 </section>
 <section id="what-it-refuses" class="level2">
 <h2 class="anchored" data-anchor-id="what-it-refuses">What it refuses</h2>
-<p>An input the curve or the band would be wrong on is an R error of class <code>ferx_engine_error</code> with <code>e$code == "E_VPC_TTE_INPUT"</code>: a model without a TTE endpoint; several TTE endpoints and no <code>cmt</code> (under competing risks one minus the Kaplan-Meier curve of one cause is not its cumulative incidence; with <code>cmt</code> set, the curve is that cause’s survival with the other causes as censoring); a <code>cmt</code> that is not a TTE endpoint; a repeated-events endpoint; left truncation (delayed entry); an interval-censored record; more than one record per subject on the endpoint; a subject id that appears in two separate runs of rows; no record on the endpoint at all; band probabilities not strictly increasing inside (0, 1), or too few replicates for them; a grid time that is not finite and non-negative; and a stratification covariate a subject lacks, or with more than 10 values (bin it into a categorical covariate first).</p>
+<p>An input the curve or the band would be wrong on is an R error of class <code>ferx_engine_error</code> with <code>e$code == "E_VPC_TTE_INPUT"</code>: a model without a TTE endpoint; several TTE endpoints and no <code>cmt</code> (under competing risks one minus the Kaplan-Meier curve of one cause is not its cumulative incidence; with <code>cmt</code> set, the curve is that cause’s survival with the other causes as censoring, and <code>[ferx_vpc_cif](ferx_vpc_cif.qmd)</code> draws the cumulative incidence of every cause, which the refusal names); a <code>cmt</code> that is not a TTE endpoint; left truncation (delayed entry); an interval-censored record; more than one record per subject on the endpoint; a subject id that appears in two separate runs of rows; no record on the endpoint at all; band probabilities not strictly increasing inside (0, 1), or too few replicates for them; a grid time that is not finite and non-negative; and a stratification covariate a subject lacks, or with more than 10 values (bin it into a categorical covariate first).</p>
 </section>
 <section id="seealso" class="level2">
 <h2 class="anchored" data-anchor-id="seealso">Seealso</h2>
-<p><code>[plot.ferx_vpc_tte](plot.ferx_vpc_tte.qmd)</code>, <code>[ferx_predict_survival](ferx_predict_survival.qmd)</code>Other simulation: <code>[ferx_calc_npde](ferx_calc_npde.qmd)</code>, <code>[ferx_contrast_vpc](ferx_contrast_vpc.qmd)</code>, <code>[ferx_predict](ferx_predict.qmd)</code>, <code>[ferx_predict_survival](ferx_predict_survival.qmd)</code>, <code>[ferx_sim_parameters](ferx_sim_parameters.qmd)</code>, <code>[ferx_simulate](ferx_simulate.qmd)</code>, <code>[ferx_simulate_adaptive](ferx_simulate_adaptive.qmd)</code>, <code>[ferx_simulate_with_uncertainty](ferx_simulate_with_uncertainty.qmd)</code></p>
+<p><code>[plot.ferx_vpc_tte](plot.ferx_vpc_tte.qmd)</code>, <code>[plot.ferx_vpc_rtte](plot.ferx_vpc_rtte.qmd)</code>, <code>[ferx_vpc_kmmc](ferx_vpc_kmmc.qmd)</code>, <code>[ferx_vpc_cif](ferx_vpc_cif.qmd)</code>, <code>[ferx_predict_survival](ferx_predict_survival.qmd)</code>Other simulation: <code>[ferx_calc_npde](ferx_calc_npde.qmd)</code>, <code>[ferx_contrast_vpc](ferx_contrast_vpc.qmd)</code>, <code>[ferx_predict](ferx_predict.qmd)</code>, <code>[ferx_predict_survival](ferx_predict_survival.qmd)</code>, <code>[ferx_sim_parameters](ferx_sim_parameters.qmd)</code>, <code>[ferx_simulate](ferx_simulate.qmd)</code>, <code>[ferx_simulate_adaptive](ferx_simulate_adaptive.qmd)</code>, <code>[ferx_simulate_with_uncertainty](ferx_simulate_with_uncertainty.qmd)</code>, <code>[ferx_vpc](ferx_vpc.qmd)</code>, <code>[ferx_vpc_cif](ferx_vpc_cif.qmd)</code>, <code>[ferx_vpc_kmmc](ferx_vpc_kmmc.qmd)</code></p>
 </section>
 <section id="concept" class="level2">
 <h2 class="anchored" data-anchor-id="concept">Concept</h2>
@@ -474,22 +520,53 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="value" class="level2">
 <h2 class="anchored" data-anchor-id="value">Value</h2>
-<p>An object of class <code>ferx_vpc_tte</code>, a list with:</p>
+<p>On a single-event endpoint, an object of class <code>ferx_vpc_tte</code>, a list with:</p>
 <ul>
 <li><code>observed</code>: The observed Kaplan-Meier curve, one row per distinct time per stratum: <code>STRATUM</code>, <code>time</code>, <code>n_risk</code>, <code>n_event</code>, <code>n_censor</code>, <code>surv</code> and the Nelson-Aalen <code>cumhaz</code>.</li>
-<li><code>band</code>: The replicate band, one row per grid time per stratum: <code>STRATUM</code>, <code>time</code>, <code>obs</code> (the observed curve read at <code>time</code>; <code>NA</code> past its last time unless it reached 0), <code>lo</code>, <code>med</code>, <code>hi</code> (the band at <code>probs</code>; <code>NA</code> where too few replicates are still under follow-up) and <code>n_used</code>, the number of replicate curves defined there.</li>
+<li><code>band</code>: The replicate band, one row per grid time per stratum: <code>STRATUM</code>, <code>time</code>, <code>obs</code> (the observed curve read at <code>time</code>; <code>NA</code> past its last time, also where it has reached 0, ferx-core #2930), <code>lo</code>, <code>med</code>, <code>hi</code> (the band at <code>probs</code>; <code>NA</code> where too few replicates are still under follow-up) and <code>n_used</code>, the number of replicate curves defined there.</li>
 <li><code>strata</code>: One row per stratum: <code>STRATUM</code> (its label: <code>"all"</code>, <code>"NAME=value"</code> or <code>"dose=value"</code>), <code>value</code> (the covariate or dose value; <code>NA</code> without strata) and <code>n_subjects</code>.</li>
 <li><code>cmt</code>, <code>horizon</code>, <code>n_sim</code>, <code>probs</code>, <code>censoring</code>: The endpoint checked, the horizon <code>H</code> the replicates were simulated to, and the settings used.</li>
 <li><code>warnings</code>: The simulator’s diagnostics and the data reader’s, also raised as an R warning.</li>
 </ul>
-<p><code>STRATUM</code> is a factor whose levels are in the engine’s stratum order (ascending value).</p>
+<p><code>STRATUM</code> is a factor whose levels are in the engine’s stratum order (ascending value). On a repeated-events endpoint, an object of class <code>ferx_vpc_rtte</code>, a list with <code>strata</code>, <code>cmt</code>, <code>horizon</code>, <code>n_sim</code>, <code>probs</code>, <code>censoring</code> and <code>warnings</code> as above, and:</p>
+<ul>
+<li><code>max_order</code>: The highest event order returned.</li>
+<li><code>mcf</code>: The observed mean cumulative function, one row per event time per stratum: <code>STRATUM</code>, <code>time</code>, <code>n_risk</code> (subjects still under follow-up), <code>n_event</code> and <code>mcf</code>.</li>
+<li><code>mcf_band</code>: Its band on the grid, laid out as <code>band</code> above.</li>
+<li><code>absolute</code>, <code>gap</code>: The observed Kaplan-Meier curves by event order on absolute and on gap time: <code>STRATUM</code>, <code>order</code>, <code>time</code>, <code>n_risk</code>, <code>n_event</code>, <code>n_censor</code> and <code>surv</code>.</li>
+<li><code>absolute_band</code>, <code>gap_band</code>: Their bands, laid out as <code>band</code> with an <code>order</code> column. A gap-time order no observed subject reached in a stratum has no observed rows and an <code>NA</code> band.</li>
+<li><code>orders</code>: One row per stratum, clock (<code>"absolute"</code> or <code>"gap"</code>) and order, with the observed subjects in that curve.</li>
+</ul>
 </section>
 <section id="examples" class="level2">
 <h2 class="anchored" data-anchor-id="examples">Examples</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ex <span class="ot">&lt;-</span> <span class="fu">ferx_example</span>(<span class="st">"tte_weibull"</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>vpc <span class="ot">&lt;-</span> <span class="fu">ferx_vpc_tte</span>(ex<span class="sc">$</span>model, ex<span class="sc">$</span>data, <span class="at">n_sim =</span> <span class="dv">50</span>L, <span class="at">seed =</span> <span class="dv">1</span>L)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>vpc</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(vpc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(vpc)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># A repeated-events endpoint: simulate a dataset from an RTTE model, then</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># check the model against it.</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">".ferx"</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="fu">c</span>(</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"[parameters]"</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"  theta TVLAMBDA(0.1, 0.001, 10.0)"</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"  omega ETA_LAMBDA ~ 0.09"</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"[event_model]"</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"  cmt    = 2"</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"  type   = rtte"</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"  family = exponential"</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"  scale  = TVLAMBDA * exp(ETA_LAMBDA)"</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>), m)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>design <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">ID =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">60</span>, <span class="at">TIME =</span> <span class="dv">30</span>, <span class="at">DV =</span> <span class="dv">0</span>, <span class="at">EVID =</span> <span class="dv">0</span>L, <span class="at">AMT =</span> <span class="dv">0</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>                     <span class="at">CMT =</span> <span class="dv">2</span>L, <span class="at">MDV =</span> <span class="dv">0</span>L)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">ferx_simulate</span>(m, design, <span class="at">n_sim =</span> <span class="dv">1</span>L, <span class="at">seed =</span> <span class="dv">2</span>L, <span class="at">horizon =</span> <span class="dv">30</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">ID =</span> sim<span class="sc">$</span>ID, <span class="at">TIME =</span> sim<span class="sc">$</span>TIME, <span class="at">DV =</span> sim<span class="sc">$</span>OBSERVED,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>                  <span class="at">EVID =</span> <span class="dv">0</span>L, <span class="at">AMT =</span> <span class="dv">0</span>, <span class="at">CMT =</span> <span class="dv">2</span>L, <span class="at">MDV =</span> <span class="dv">0</span>L)</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>rv <span class="ot">&lt;-</span> <span class="fu">ferx_vpc_tte</span>(m, obs, <span class="at">n_sim =</span> <span class="dv">50</span>L, <span class="at">seed =</span> <span class="dv">1</span>L)</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>rv</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(rv)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>
