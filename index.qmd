@@ -39,7 +39,7 @@ syntax using the FeRx R package or high-performance Rust CLI.
 :::
 
 ::: {.meta}
-[**MIT licensed**](https://github.com/FeRx-NLME/ferx-core/blob/main/LICENSE) · [**Source on GitHub**](https://github.com/FeRx-NLME)
+[**MIT and LGPL-3.0 licensed**](https://ferx-nlme.org/ferx-core/license.html) · [**Source on GitHub**](https://github.com/FeRx-NLME)
 :::
 
 :::
