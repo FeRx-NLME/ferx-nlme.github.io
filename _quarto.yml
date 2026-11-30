@@ -50,7 +50,7 @@ website:
   page-footer:
     background: light
     border: true
-    left: "© 2026 FeRx-NLME · MIT licensed"
+    left: "© 2026 FeRx-NLME · MIT and LGPL-3.0 licensed"
     right: "Fe · 26 · Rx · 2026"
 
 format:
