@@ -1,0 +1,196 @@
+---
+title: "Example: Published MBMA, naproxen vs placebo"
+description-meta: "Reproduce a published longitudinal model-based meta-analysis with FeRx: 18 osteoarthritis trials, an Emax time course on WOMAC pain, between-study variability and 1/SE² weighting, compared with Table 2 of Boucher & Bennetts (2018)."
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+`ferx_example("mbma_naproxen")` is the published naproxen-vs-placebo
+case study of Boucher M, Bennetts M, "Many Flavors of Model-Based
+Meta-Analysis: Part II - Modeling Summary Level Longitudinal Responses",
+*CPT: Pharmacometrics & Systems Pharmacology* 2018;7(5):288-297,
+[doi:10.1002/psp4.12299](https://doi.org/10.1002/psp4.12299). Eighteen
+osteoarthritis trials each report the mean WOMAC pain score of a placebo arm
+and a naproxen arm over time: 36 arms, 122 arm-by-visit means. The model is a
+compartment-free Emax time course on the arm mean, with between-study
+variability on the baseline (E0) and on the maximum effect (Emax), covariate
+effects of a flare trial design and of naproxen, and each arm mean weighted by
+its reported standard error. The fit reproduces Table 2 of the paper.
+
+::: {.callout-important}
+## Licence of the data: CC BY-NC 4.0, not MIT
+The data are the article's supplementary file, licensed
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). They are the
+one bundled dataset the MIT licence of the ferx R package does not cover. ferx
+ships them by the authors' written permission (2026-12-04), which allows
+distribution with the ferx R package but does not relicense the data:
+**commercial use of the data is not granted**. Cite the article above when you
+use them. Provenance, the modifications made to the original file and its
+checksums are in the installed package:
+`system.file("COPYRIGHTS", package = "ferx")` (section 3) and
+`system.file("examples", "mbma_naproxen", "README.md", package = "ferx")`.
+This page loads the data from the installed package and does not copy them.
+The model file and the example script are part of the package and are MIT.
+:::
+
+The page follows the bundled script, `ex_mbma_naproxen.R`:
+
+```r
+file.edit(system.file("examples", "ex_mbma_naproxen.R", package = "ferx"))
+```
+
+## Data
+
+```{r data}
+library(ferx)
+ex <- ferx_example("mbma_naproxen")
+d <- read.csv(ex$data)
+head(d)
+c(studies = length(unique(d$ID)), arms = nrow(unique(d[c("ID", "ARM")])))
+```
+
+One row per arm and visit. `ID` is the study, so a random effect on `ID` is
+between-study variability. `ARM` and `TRT` mark the arm (0 = placebo,
+1 = naproxen), `FLARE` a flare-design trial, `TIME` weeks since
+randomisation, `WPSE` the reported standard error of the arm mean and `NIND`
+the arm size.
+
+## The weighting
+
+`DV` is not the arm mean: it is the arm mean divided by its standard error,
+`DV = WP / WPSE`, and the model divides its prediction by the same `WPSE`. With
+the residual variance fixed to 1, each arm mean enters the likelihood with
+weight `1 / WPSE^2`, so a precisely measured arm counts for more. This is the
+published weighting. The arm mean on its own scale is `DV * WPSE`:
+
+```{r weighting}
+d$WP <- d$DV * d$WPSE
+summary(d$WP)
+```
+
+## Model
+
+There are no compartments. The Emax time course is the structural model, and
+the division by `WPSE` is the weighting, not a unit conversion:
+
+```{r model}
+ferx_model_get_section(ex$model, "individual_parameters")
+ferx_model_get_section(ex$model, "structural_model")
+ferx_model_get_section(ex$model, "error_model")
+```
+
+**Sign convention.** The paper adds a negative Emax to the baseline; this
+model subtracts a positive `EMAX`. Every Emax-family estimate here is
+therefore the negation of the published one: the naproxen effect on Emax is
+−0.79 in the paper and `B_EMAX_TRT` ≈ 0.79 here. `B_LET50_TRT` is the naproxen
+effect on log ET50, so ET50 for naproxen is `TVET50 * exp(B_LET50_TRT)`.
+
+## Fit
+
+```{r fit}
+fit <- ferx_fit(ex$model, ex$data)
+print(fit)
+```
+
+The fit warns of positive autocorrelation of the individual weighted
+residuals (`dw_autocorrelation`): the visits of one arm share what the model
+leaves out. The published model has no between-arm variability, and the model
+here is the published one, so it has none either. `ARM` is in the data as the
+occasion for a between-arm kappa, should you want to add one.
+
+## Against the published analysis
+
+Boucher & Bennetts, Table 2, NONMEM column. The Emax-family values are negated
+to compare like with like, and `fit$omega` holds variances while the paper
+reports SDs:
+
+```{r table2}
+th <- fit$theta
+published <- c(
+  E0_nonflare      = 5.20,
+  dE0_flare        = 0.96,
+  Emax_nonflare    = 1.16,   # paper: -1.16
+  dEmax_flare      = 0.82,   # paper: -0.82
+  dEmax_naproxen   = 0.79,   # paper: -0.79, the headline estimate
+  ET50_placebo     = 0.69,
+  ET50_naproxen    = 0.21,
+  sd_eta_E0        = 0.62,
+  sd_eta_Emax      = 0.74
+)
+ferx_est <- c(
+  E0_nonflare      = th[["TVE0"]],
+  dE0_flare        = th[["B_E0_FLARE"]],
+  Emax_nonflare    = th[["TVEMAX"]],
+  dEmax_flare      = th[["B_EMAX_FLARE"]],
+  dEmax_naproxen   = th[["B_EMAX_TRT"]],
+  ET50_placebo     = th[["TVET50"]],
+  ET50_naproxen    = th[["TVET50"]] * exp(th[["B_LET50_TRT"]]),
+  sd_eta_E0        = sqrt(fit$omega["ETA_E0", "ETA_E0"]),
+  sd_eta_Emax      = sqrt(fit$omega["ETA_EMAX", "ETA_EMAX"])
+)
+data.frame(published = published, ferx = round(ferx_est, 3),
+           difference = round(ferx_est - published, 3))
+```
+
+The headline estimate, the naproxen effect on Emax, with its 95% confidence
+interval. The paper reports standard errors of 0.06 (BUGS), 0.09 (NONMEM) and
+0.07 (nlme) for it:
+
+```{r headline}
+est <- th[["B_EMAX_TRT"]]
+se <- fit$se_theta[["B_EMAX_TRT"]]
+round(c(estimate = est, se = se, lower95 = est - 1.96 * se,
+        upper95 = est + 1.96 * se), 3)
+```
+
+## Typical time courses
+
+The typical arm mean (random effects at 0) for each design and treatment, on
+the WOMAC scale, beside the observed arm means:
+
+```{r typical, fig.width = 8, fig.height = 4}
+typical <- function(time, trt, flare) {
+  e0 <- th[["TVE0"]] + th[["B_E0_FLARE"]] * flare
+  emax <- th[["TVEMAX"]] + th[["B_EMAX_FLARE"]] * flare + th[["B_EMAX_TRT"]] * trt
+  et50 <- th[["TVET50"]] * exp(th[["B_LET50_TRT"]] * trt)
+  e0 - emax * time / (time + et50)
+}
+weeks <- seq(0, max(d$TIME), length.out = 100)
+op <- par(mfrow = c(1, 2))
+for (flare in 0:1) {
+  sub <- d[d$FLARE == flare, ]
+  plot(sub$TIME, sub$WP, col = ifelse(sub$TRT == 1, "firebrick", "grey40"),
+       pch = 16, xlab = "Week", ylab = "Mean WOMAC pain",
+       main = if (flare == 1) "Flare trials" else "Non-flare trials",
+       ylim = range(d$WP))
+  lines(weeks, typical(weeks, 0, flare), col = "grey40", lwd = 2)
+  lines(weeks, typical(weeks, 1, flare), col = "firebrick", lwd = 2)
+  legend("topright", c("placebo", "naproxen"), bty = "n",
+         col = c("grey40", "firebrick"), lwd = 2)
+}
+par(op)
+```
+
+## Population predictions
+
+`PRED` is on the model's scale, the SE-scaled arm mean, like `DV`. Multiply by
+`WPSE` to read it on the WOMAC scale. The rows follow the data file, so the arm
+and `WPSE` are carried across by position:
+
+```{r predict}
+pred <- ferx_predict(ex$model, ex$data, fit = fit)
+head(transform(pred, ARM = d$ARM, PRED_WP = PRED * d$WPSE, WP = d$WP))
+```
+
+## See also
+
+- [Chapter 24 (Model-based meta-analysis)](https://ferx-nlme.org/ferx-book/chapters/24-mbma.html)
+  of the FeRx book: arm-level data, `weight =` on the error model and on a
+  kappa, theta level blocks, and this case study beside the synthetic
+  `mbma_placebo` example.
+- [`ferx_example()` reference](../reference/ferx_example.qmd), which lists
+  every bundled example.
+- [Compartment-free models](https://ferx-nlme.org/ferx-core/model-file/structural-model.html#compartment-free-models-the-pred-equivalent)
+  in the ferx-core model-file reference.

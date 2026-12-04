@@ -98,6 +98,14 @@ print(fit)
 
 `ferx_example()` (no argument) lists all bundled examples.
 
+The bundled examples are MIT-licensed with the package, with one exception:
+the data of `ferx_example("mbma_naproxen")`, the published MBMA of Boucher &
+Bennetts ([doi:10.1002/psp4.12299](https://doi.org/10.1002/psp4.12299)), are
+licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+ferx ships them by the authors' written permission, which does not relicense
+the data: commercial use of them is not granted. See
+[Example: Published MBMA, naproxen vs placebo](examples/mbma-naproxen.qmd).
+
 To skip the Rust build, see [Run with Docker](#run-with-docker). For platform
 notes and the full R workflow — diagnostics, simulation, covariates, IOV —
 see the **[ferx-r book](https://ferx-nlme.org/ferx-book/)**.
