@@ -21,7 +21,8 @@ its reported standard error. The fit reproduces Table 2 of the paper.
 
 ::: {.callout-important}
 ## Licence of the data: CC BY-NC 4.0, not MIT
-The data are the article's supplementary file, licensed
+The data are derived from the article's supplementary file
+`PSP4-7-288-s007.csv` (columns renamed, `DV` divided by `WPSE`), licensed
 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). They are the
 one bundled dataset the MIT licence of the ferx R package does not cover. ferx
 ships them by the authors' written permission (2026-12-04), which allows
@@ -95,8 +96,8 @@ print(fit)
 ```
 
 The fit warns of positive autocorrelation of the individual weighted
-residuals (`dw_autocorrelation`): the visits of one arm share what the model
-leaves out. The published model has no between-arm variability, and the model
+residuals (`dw_autocorrelation`), which is what visits of one arm sharing
+what the model leaves out would produce. The published model has no between-arm variability, and the model
 here is the published one, so it has none either. `ARM` is in the data as the
 occasion for a between-arm kappa, should you want to add one.
 
