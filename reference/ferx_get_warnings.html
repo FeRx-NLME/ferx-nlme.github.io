@@ -413,7 +413,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="description" class="level2">
 <h2 class="anchored" data-anchor-id="description">Description</h2>
-<p>Returns or prints the warnings produced by a fit, classified by severity (<code>critical</code>, <code>warning</code>, <code>info</code>) and category. Severity and category are assigned by the ferx-core engine (for engine warnings) or by the R diagnostics layer (for condition number and ETA normality); the R side never re-parses message text to guess severity. A fit read back with <code>[ferx_load_fit](ferx_load_fit.qmd)</code> carries only the flat message strings, so each one is run through the engine’s own classifier to recover the severity and category the fresh fit had.</p>
+<p>Returns or prints the warnings produced by a fit, classified by severity (<code>critical</code>, <code>warning</code>, <code>info</code>) and category. Severity and category are assigned by the ferx-core engine (for engine warnings) or by the R diagnostics layer (for condition number and ETA normality); the R side never re-parses message text to guess severity. A fit read back with <code>[ferx_load_fit](ferx_load_fit.qmd)</code> carries the same table as the fit it was saved from, <code>details</code> payloads included.</p>
 </section>
 <section id="usage" class="level2">
 <h2 class="anchored" data-anchor-id="usage">Usage</h2>
