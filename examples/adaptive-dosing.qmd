@@ -1,0 +1,373 @@
+---
+title: "Example: Adaptive dosing, parameter uncertainty and the controller's effect"
+description-meta: "Simulate a trough-titration TDM protocol with ferx_simulate_adaptive(): propagate a fit's parameter uncertainty (asymptotic or SIR draws), and measure what the dosing rules buy against a fixed start dose with a paired contrast and Monte Carlo standard errors."
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+options(digits = 4, scipen = 10)  # display only: plain numbers in printed tables
+```
+
+`ferx_simulate_adaptive()` simulates a dosing policy: the model file's
+`[adaptive_dosing]` block reads each virtual patient's simulated state at every
+decision time and picks the next dose. This page covers two questions about
+such a policy:
+
+1. **How sure are we of its performance?** `uncertainty =` runs the policy
+   under parameter sets drawn from a fit's uncertainty, not only at the point
+   estimates.
+2. **What do the rules themselves buy?** `reference = "fixed"` runs the same
+   patients a second time under the fixed start dose, so the difference
+   between the two arms is the controller's effect.
+
+::: {.callout-warning}
+## Maturity: beta
+ferx-core labels adaptive dosing **beta**: it is usable, but its syntax and
+outputs may still change. See
+[feature maturity](https://ferx-nlme.org/ferx-core/maturity.html).
+:::
+
+::: {.callout-tip}
+For the full walkthrough (reading every result table, loading doses, simulating
+fitted patients at their own EBEs), see
+[Chapter 23 (Adaptive dosing and TDM strategies)](https://ferx-nlme.org/ferx-book/chapters/23-adaptive-dosing.html)
+in the FeRx book. The block's syntax is on the ferx-core
+[adaptive dosing page](https://ferx-nlme.org/ferx-core/model-file/adaptive-dosing.html),
+and every argument is in the
+[`ferx_simulate_adaptive()` reference](../reference/ferx_simulate_adaptive.qmd).
+:::
+
+## Model and design
+
+The bundled `adaptive_tdm` example is a one-compartment IV model with
+between-subject variability on clearance and a proportional assay error. Its
+`[adaptive_dosing]` block titrates a 1-hour infusion every 12 hours on the
+measured trough:
+
+```{r model}
+library(ferx)
+ex <- ferx_example("adaptive_tdm")
+ferx_model_get_section(ex$model, "adaptive_dosing")
+```
+
+The first matching `when` rule changes the running dose by 25%; when no rule
+matches, the running dose is given again. `target_window` does not steer
+dosing: it only scores the attainment metric `PCT_READINGS_IN_WINDOW`, the
+fraction of a run's decisions whose noise-free trough is inside 10 to 20 mg/L.
+
+The dataset holds five subjects and their observation grid (0 to 96 h, every
+12 h) and no dose rows: the controller issues every dose.
+
+```{r design}
+design <- read.csv(ex$data, na.strings = ".")
+head(design, 3)
+table(design$ID)
+```
+
+## The controller's effect
+
+The controller has no variance of its own: given the same patients and the
+same noise it always doses the same way. Its effect is a **contrast**: the same
+patients run once under the rules and once under a reference regimen.
+`reference = "fixed"` does both in one call. The reference arm is the
+`[adaptive_dosing]` block with its rules cleared, which gives each subject the
+start dose (here 1000 mg) at every due point. Both arms run on one seed and
+share every random number (parameter draws, etas, IOV kappas and assay noise),
+so their difference is the controller's effect, not simulation noise.
+
+`arm_labels` names each arm; the reference is never implicit.
+
+```{r contrast}
+con <- ferx_simulate_adaptive(ex$model, ex$data, n_sim = 50L, seed = 1L,
+                              reference = "fixed",
+                              arm_labels = c(adaptive = "trough TDM rule",
+                                             reference = "start dose every due point"))
+con$arm_labels
+names(con$metrics)[1:4]
+table(con$metrics$ARM)
+```
+
+Every table gains a leading `ARM` column. The run tables (`trajectories`,
+`doses`, `decisions`, `metrics`) hold an `"adaptive"` and a `"reference"` arm,
+each exactly what that arm alone gives. The summary tables add `"difference"`
+rows, adaptive minus reference:
+
+```{r contrast-summary}
+key <- c("CUM_DOSE", "PCT_READINGS_IN_WINDOW")
+subset(con$summary_rows, STATISTIC == "mean" & METRIC %in% key,
+       c(ARM, METRIC, VALUE, MC_SE, N_RUNS, N_MISSING))
+```
+
+```{r contrast-values, include=FALSE}
+d <- subset(con$summary_rows, ARM == "difference" & STATISTIC == "mean")
+d_win <- d[d$METRIC == "PCT_READINGS_IN_WINDOW", ]
+d_dose <- d[d$METRIC == "CUM_DOSE", ]
+# The prose: no run missing in any arm; the reference CUM_DOSE mean is 9 x 1000 mg with MC_SE 0;
+# the medians' MC_SE is NA, and so is every MC_SE with one sim (checked in mcse-na).
+sr <- con$summary_rows
+ref_dose <- sr[sr$ARM == "reference" & sr$STATISTIC == "mean" & sr$METRIC == "CUM_DOSE", ]
+stopifnot(all(sr$N_MISSING[sr$METRIC %in% key] == 0), ref_dose$VALUE == 9000, ref_dose$MC_SE == 0,
+          all(is.na(sr$MC_SE[sr$STATISTIC == "median"])),
+          setequal(unique(con$metrics$ARM), c("adaptive", "reference")),
+          setequal(unique(sr$ARM), c("adaptive", "reference", "difference")),
+          d_win$VALUE > 2 * d_win$MC_SE, d_dose$VALUE > 2 * d_dose$MC_SE)
+```
+
+The rule raises the mean fraction of decisions in the window by
+`r sprintf("%.3f", d_win$VALUE)` (Monte Carlo SE `r sprintf("%.3f", d_win$MC_SE)`)
+and gives `r round(d_dose$VALUE)` mg more drug per patient over the course
+(SE `r round(d_dose$MC_SE)` mg).
+
+### Reading the difference rows
+
+The difference is **paired**: `summary_rows` summarises the per-run differences
+(adaptive minus reference for the same patient, sim and noise), not the two
+arms' summaries.
+
+- The `"mean"` row is the mean effect. Its `MC_SE` leaves one sim out of
+  *both* arms at once, so it accounts for the correlation between the arms,
+  which combining the arms' own SEs as `sqrt(se_A^2 + se_R^2)` ignores.
+- A `"fraction_at_least"` difference row (from `summary_thresholds`) is
+  P(A − R ≥ threshold). The change in attainment is the adaptive row minus the
+  reference row, not the difference row.
+- A run whose metric is missing in either arm is missing in the difference.
+  Where the arms' `N_MISSING` differ (a rule that stops some runs, say), the
+  difference row is over the runs present in both and is not the adaptive row
+  minus the reference row. Here no run is missing in either arm.
+
+In the reference arm every subject gets the same 1000 mg nine times, so its
+`CUM_DOSE` mean is exactly 9000 mg with an `MC_SE` of 0.
+
+### Monte Carlo standard errors
+
+`MC_SE` is the delete-one jackknife over the sims that carry the metric. A sim
+is the independent replicate, since the runs within it share each subject's
+eta. Read it with a t distribution on S − 1 degrees of freedom for S such sims.
+It is `NA` on `"median"` rows, where the jackknife is inconsistent, and with
+fewer than two sims:
+
+```{r mcse-na}
+subset(con$summary_rows, ARM == "adaptive" & METRIC == "CUM_DOSE",
+       c(STATISTIC, VALUE, MC_SE))
+one <- ferx_simulate_adaptive(ex$model, ex$data, n_sim = 1L, seed = 1L)
+subset(one$summary_rows, METRIC == "CUM_DOSE", c(STATISTIC, VALUE, MC_SE))
+```
+
+### Which variability does the controller remove?
+
+`decompose = TRUE` splits the variance of each metric into a
+parameter-uncertainty layer (`"parameter"`, drawn only with `uncertainty`),
+between-subject variability (`"bsv"`) and within-subject variability
+(`"within"`: IOV and assay noise). Separating the within layer needs repeated
+runs of the same patient, `n_reps >= 2`, and `n_sim >= 2`. With
+`reference = "fixed"`, the decomposition gets difference rows too:
+
+```{r decompose}
+dec <- ferx_simulate_adaptive(ex$model, ex$data, n_sim = 50L, seed = 1L,
+                              n_reps = 3L, decompose = TRUE,
+                              reference = "fixed",
+                              arm_labels = c(adaptive = "trough TDM rule",
+                                             reference = "start dose every due point"))
+subset(dec$variance_components,
+       SCOPE == "population" & METRIC == "PCT_READINGS_IN_WINDOW",
+       c(ARM, LAYER, STATUS, VALUE, MC_SE))
+```
+
+```{r decompose-values, include=FALSE}
+vc <- subset(dec$variance_components,
+             SCOPE == "population" & METRIC == "PCT_READINGS_IN_WINDOW")
+bsv_diff <- vc$VALUE[vc$ARM == "difference" & vc$LAYER == "bsv"]
+within_ref <- vc$VALUE[vc$ARM == "reference" & vc$LAYER == "within"]
+stopifnot(bsv_diff < 0, within_ref == 0)
+```
+
+A negative `"bsv"` difference at population scope is between-patient variance
+the controller removed: `r sprintf("%.4f", bsv_diff)` here. The `"within"`
+layer of the reference arm is `r within_ref`: a fixed dose ignores the assay
+readings and this model has no IOV, so a patient's repeated runs have the same
+noise-free troughs. Under the rule, assay noise changes the doses and so the
+troughs, which is the controller's own within-subject variance.
+
+::: {.callout-important}
+## Choose a fair reference
+The fixed reference is the start dose at every due point. That is not a fair
+reference for a controller with a loading dose (in the block or in the data's
+base regimen): the comparison then credits the rules with what the loading dose
+does. Whatever the reference is, say so in `arm_labels`.
+:::
+
+## Parameter uncertainty
+
+The runs above use the model file's values. With `fit =`, the policy runs at a
+fit's estimates instead; with `uncertainty =` as well, it runs under parameter
+sets drawn from the fit's uncertainty.
+
+### A fit to collected TDM data
+
+`adaptive_tdm` is a simulation design (every `DV` is 0), so a fit to it has no
+information. To have a fit, run the protocol on 20 virtual patients (4 sims of
+the 5 subjects), keep the doses it chose, and measure each trough with assay
+error. The troughs come from `ferx_simulate()` on those dose records, which
+adds the residual error; the empty `DV` cells mark the times to simulate at,
+and the `W_DESIGN_DV` warning that says so is expected:
+
+```{r collect}
+protocol <- ferx_simulate_adaptive(ex$model, ex$data, n_sim = 4L, seed = 2L)
+patient <- function(d) (as.integer(d$SIM) - 1L) * 5L + as.integer(d$ID)
+obs <- protocol$trajectories[protocol$trajectories$TIME > 0, ]
+records <- rbind(
+  data.frame(ID = patient(protocol$doses), TIME = protocol$doses$TIME, DV = NA,
+             EVID = 1, AMT = protocol$doses$AMT, CMT = protocol$doses$CMT,
+             RATE = protocol$doses$RATE, MDV = 1),
+  data.frame(ID = patient(obs), TIME = obs$TIME, DV = NA,
+             EVID = 0, AMT = NA, CMT = 1, RATE = 0, MDV = 0)
+)
+records <- records[order(records$ID, records$TIME, -records$EVID), ]
+tdm_file <- file.path(tempdir(), "tdm_collected.csv")
+write.csv(records, tdm_file, row.names = FALSE, na = ".")
+
+measured <- suppressWarnings(ferx_simulate(ex$model, tdm_file, n_sim = 1L, seed = 3L))
+trough <- records$EVID == 0
+records$DV[trough] <- measured$DV_SIM[match(paste(records$ID, records$TIME)[trough],
+                                            paste(measured$ID, measured$TIME))]
+write.csv(records, tdm_file, row.names = FALSE, na = ".")
+
+tdm_fit <- ferx_fit(ex$model, tdm_file, method = "focei", verbose = FALSE)
+tdm_fit$converged
+rbind(estimate = tdm_fit$theta, se = tdm_fit$se_theta)
+```
+
+```{r collect-check, include=FALSE}
+# The prose: every trough has a measurement, and the covariance step ran without warnings.
+stopifnot(!anyNA(records$DV[trough]), !is.null(tdm_fit$cov_matrix), length(tdm_fit$warnings) == 0)
+```
+
+Each trough is recorded before the dose given at the same time. The fit's
+covariance step ran, so `tdm_fit$cov_matrix` is available.
+
+### Asymptotic draws
+
+`uncertainty = list(method = "asymptotic", n_draws = )` draws parameter sets
+from a multivariate normal on `fit$cov_matrix`, so it needs `fit` and a fit
+whose covariance step succeeded. Every subject and each of the `n_sim`
+replicates is simulated under every draw, so the run has `n_draws * n_sim`
+replicates per subject:
+
+```{r asymptotic}
+res_u <- ferx_simulate_adaptive(ex$model, ex$data, n_sim = 20L, seed = 1L,
+                                fit = tdm_fit,
+                                uncertainty = list(method = "asymptotic", n_draws = 20L))
+table(res_u$metrics$ID)  # 20 draws x 20 sims per subject
+sapply(res_u[c("trajectories", "doses", "decisions", "metrics", "summary_rows")],
+       function(x) range(x$DRAW))
+```
+
+`DRAW` on every table is the parameter set a row was simulated under: `1`
+throughout without `uncertainty`, `1` to `n_draws` with it. `res_u$parameters`
+has one row per draw, named as the rows of `fit$cov_matrix` and on the scale
+`fit$theta`, `fit$omega` and `fit$sigma` report them. Join it to the other
+tables by `DRAW`:
+
+```{r parameters}
+head(res_u$parameters, 3)
+nrow(res_u$parameters)
+head(merge(res_u$metrics, res_u$parameters, by = "DRAW")[, c("DRAW", "ID", "CUM_DOSE", "TVCL")], 3)
+```
+
+`summary_rows` then has one row per metric, statistic and draw, and
+`summary_bands` the quantiles of each per-draw statistic across the draws, at
+`summary_probs` (5%, 50% and 95% by default):
+
+```{r bands}
+subset(res_u$summary_bands, STATISTIC == "mean" & METRIC %in% key,
+       c(METRIC, STATUS, N_DRAWS_PRESENT, LO, MED, HI))
+```
+
+```{r bands-values, include=FALSE}
+ub <- subset(res_u$summary_bands, STATISTIC == "mean" & METRIC == "PCT_READINGS_IN_WINDOW")
+# The prose: with too few draws (10 < 19) the 5%/95% band has NA ends.
+few <- ferx_simulate_adaptive(ex$model, ex$data, n_sim = 20L, seed = 1L, fit = tdm_fit,
+                              uncertainty = list(method = "asymptotic", n_draws = 10L))
+fb <- subset(few$summary_bands, STATISTIC == "mean" & METRIC %in% key)
+stopifnot(nrow(res_u$parameters) == 20, all(table(res_u$metrics$ID) == 20 * 20),
+          ub$STATUS == "quantiles", all(is.na(fb$LO)), all(is.na(fb$HI)), all(!is.na(fb$MED)))
+```
+
+The band of the mean window fraction, `r sprintf("%.2f", ub$LO)` to
+`r sprintf("%.2f", ub$HI)`, is how far the fit to 20 patients leaves the
+protocol's expected performance open, together with the Monte Carlo error of
+20 sims per draw. A band needs enough draws to resolve its quantiles (19 for a
+5% quantile); with too few, `LO` and `HI` are `NA`.
+
+### SIR draws
+
+`method = "sir"` takes each parameter set from the fit's sampling importance
+resampling instead of the normal approximation. It draws from the resampled
+vectors SIR keeps on the fit, and SIR keeps them only when asked. `tdm_fit` has
+run no SIR, so the call is refused:
+
+```{r sir-refused}
+refused <- tryCatch(
+  ferx_simulate_adaptive(ex$model, ex$data, n_sim = 20L, seed = 1L, fit = tdm_fit,
+                         uncertainty = list(method = "sir", n_draws = 20L)),
+  error = conditionMessage)
+cat(strwrap(refused, 80), sep = "\n")
+```
+
+Run `ferx_sir(fit, sir_keep_samples = TRUE)` first:
+
+```{r sir}
+tdm_fit_sir <- ferx_sir(tdm_fit, sir_samples = 1000, sir_resamples = 250,
+                        sir_keep_samples = TRUE)
+res_sir <- ferx_simulate_adaptive(ex$model, ex$data, n_sim = 20L, seed = 1L,
+                                  fit = tdm_fit_sir,
+                                  uncertainty = list(method = "sir", n_draws = 20L))
+subset(res_sir$summary_bands, STATISTIC == "mean" & METRIC %in% key,
+       c(METRIC, STATUS, LO, MED, HI))
+```
+
+### Not with supplied etas
+
+`etas = fit$ebe_etas` simulates each fitted subject at its own estimated random
+effects. That cannot be combined with `uncertainty`: each supplied eta was
+estimated at the fit's theta, so pairing it with a drawn theta would not
+describe the same patient. The call is refused, coded `E_SUPPLIED_ETAS`:
+
+```{r etas-refused}
+refused <- tryCatch(
+  ferx_simulate_adaptive(ex$model, tdm_file, n_sim = 2L, seed = 1L, fit = tdm_fit,
+                         etas = tdm_fit$ebe_etas,
+                         uncertainty = list(method = "asymptotic", n_draws = 2L)),
+  error = conditionMessage)
+regmatches(refused, regexpr("\\[E_[A-Z_]+\\]", refused))
+```
+
+```{r etas-refused-check, include=FALSE}
+# The prose: the refusal gives the reason (eta estimated at the fit's theta).
+stopifnot(grepl("cannot be combined with supplied random effects", refused, fixed = TRUE))
+```
+
+## Uncertainty and contrast together
+
+`uncertainty` and `reference` combine: each draw runs both arms on the same
+random numbers, so the difference rows carry the parameter uncertainty of the
+controller's effect in `summary_bands`:
+
+```{r both}
+both <- ferx_simulate_adaptive(ex$model, ex$data, n_sim = 20L, seed = 1L,
+                               fit = tdm_fit,
+                               uncertainty = list(method = "asymptotic", n_draws = 20L),
+                               reference = "fixed",
+                               arm_labels = c(adaptive = "trough TDM rule",
+                                              reference = "start dose every due point"))
+subset(both$summary_bands,
+       ARM == "difference" & STATISTIC == "mean" & METRIC %in% key,
+       c(ARM, METRIC, LO, MED, HI))
+```
+
+## See also
+
+- [`ferx_simulate_adaptive()` reference](../reference/ferx_simulate_adaptive.qmd)
+- [`ferx_sir()` reference](../reference/ferx_sir.qmd)
+- [Simulation, prediction, and uncertainty propagation](../learn/simulation.qmd)
+- [Chapter 23 (Adaptive dosing and TDM strategies)](https://ferx-nlme.org/ferx-book/chapters/23-adaptive-dosing.html) in the FeRx book

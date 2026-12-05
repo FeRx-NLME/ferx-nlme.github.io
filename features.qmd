@@ -120,6 +120,11 @@ See [Example: Model search and automatic model development](examples/model-searc
 - **Kaplan-Meier VPC** for time-to-event endpoints (`ferx_vpc_tte()`), with
   replicates censored like the data and stratification by covariate or dose —
   see [Example: Kaplan-Meier VPC](examples/tte-vpc.qmd)
+- **Adaptive (feedback) dosing** (`ferx_simulate_adaptive()`, beta) — a
+  model file's `[adaptive_dosing]` block titrates each virtual patient's next
+  dose on its simulated state, with parameter uncertainty propagated from a fit
+  and a paired contrast against a fixed regimen — see
+  [Example: Adaptive dosing](examples/adaptive-dosing.qmd)
 - Multi-start fitting, optimizer trace output
 
 ---
